@@ -20,7 +20,7 @@ Made by <a href="https://github.com/Yosef-AlSabbah">Yosef AlSabbah</a></p>
 <p align="center">
   <img src="docs/assets/hero.png" alt="Four e-mails of an invented app: an invitation in purple, a backup that stopped in orange, good news in green and dark mode, and the backup message in Arabic on a phone.">
   <br>
-  <sub>Lantern is invented. The mails are the examples in this repository, drawn by a browser.</sub>
+  <sub>Lantern is invented. The mails are the examples in this repository, drawn by a browser with the font Gmail uses.</sub>
 </p>
 
 <table>
@@ -99,7 +99,8 @@ node scripts/shots.mjs out shots pictures
 - The eight examples, and two of them again in five brand colours, in all six looks in Chromium.
 - A mail with a list, dates and awkward names through real Django templates.
 - By a helper who had never seen it, for an invented hotel. What it stumbled over is repaired.
-- **Not yet in real inboxes.** The HTML follows the known rules of Gmail, Apple Mail and Outlook, but a browser is not Outlook. Send yourself one before you send it to customers, and please [say what you saw](https://github.com/Yosef-AlSabbah/mail-studio/issues).
+- In a real Gmail inbox on a computer, with the messages of Sudoo.sh, which use the same design.
+- **Not yet in Apple Mail and Outlook.** The HTML follows the known rules of these programs, but a browser is not Outlook. Send yourself one before you send it to customers, and please [say what you saw](https://github.com/Yosef-AlSabbah/mail-studio/issues).
 
 ## Licence
 

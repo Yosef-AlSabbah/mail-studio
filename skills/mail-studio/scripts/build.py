@@ -14,8 +14,7 @@ import pathlib
 import re
 import sys
 
-SANS = "-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Arabic',Tahoma,sans-serif"
-SERIF = "Georgia,'Noto Serif','Noto Naskh Arabic','Times New Roman',serif"
+SANS = "'Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Arabic',Tahoma,sans-serif"
 RTL = {"ar", "he", "fa", "ur"}
 MOODS = {"calm": ("", ""), "trouble": ("#B13E27", "#FF9A7F"), "done": ("#23704E", "#8FE0B4")}
 INK, MUTED, LINE, PAPER, PAGE = "#1F1A1D", "#6F646B", "#E9E3E7", "#FFFFFF", "#F4F1F3"
@@ -241,6 +240,7 @@ def build(mail, brand, name):
 @media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:72px!important}}}}
 @media(prefers-color-scheme:dark){{{dark_css}}}
 </style>
+<!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif!important}}</style><![endif]-->
 </head>
 <body class="page" style="margin:0;padding:0;background-color:{PAGE}">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{escape(mail["preheader"])}{"&#8199;&#847; " * 40}</div>
@@ -248,7 +248,7 @@ def build(mail, brand, name):
 <!--[if mso]><table {T} width="640"><tr><td><![endif]-->
 <table {T} class="sheet" width="100%" bgcolor="{PAPER}" background="{html.escape(top)}" style="max-width:640px;background-color:{PAPER};background-image:url('{html.escape(top)}');background-position:top center;background-size:100% 200px;background-repeat:no-repeat;border-radius:18px;border-collapse:separate;overflow:hidden" dir="{'rtl' if rtl else 'ltr'}">
 <tr><td class="in" align="{side}" style="padding:52px 64px 28px;text-align:{side}">{logo}
-<h1 class="h ink" style="margin:30px 0 18px;font-family:{SERIF};font-weight:400;font-size:31px;line-height:{1.45 if rtl else 1.2};letter-spacing:{'0' if rtl else '-.015em'};color:{INK}">{title}</h1>
+<h1 class="h ink" style="margin:30px 0 18px;font-family:{SANS};font-weight:600;font-size:31px;line-height:{1.45 if rtl else 1.2};letter-spacing:{'0' if rtl else '-.02em'};color:{INK}">{title}</h1>
 {"".join(out)}
 </td></tr>
 <tr><td style="font-size:0;line-height:0"><img class="land" src="{html.escape(land)}" width="640" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:0 0 18px 18px"></td></tr>

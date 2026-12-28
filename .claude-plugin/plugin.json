@@ -1,7 +1,7 @@
 {
   "name": "mail-studio",
   "description": "Designs and builds the e-mails an app sends: letters people like to open, in light and dark, left to right and right to left.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "MIT",
   "author": {
     "name": "Yosef-AlSabbah"

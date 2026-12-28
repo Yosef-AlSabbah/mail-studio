@@ -1,12 +1,12 @@
 # The look
 
-One sheet of paper, 640 wide, on a quiet ground. Colour comes in from the top and is gone where the text begins. At the bottom lies a landscape with a sun. Between them: a small logo, a headline in a serif, and a letter.
+One sheet of paper, 640 wide, on a quiet ground. Colour comes in from the top and is gone where the text begins. At the bottom lies a landscape with a sun. Between them: a small logo, a bold headline, and a letter.
 
 | Part | Value | Why |
 |---|---|---|
 | Sheet | 640 wide, corners 18, inner space 52 above and 64 beside | a line stays short enough to read; on a phone it fills the screen, with 24 beside |
-| Headline | Georgia, 31, normal weight; 27 on a phone | the serif makes it a letter and is on nearly every computer |
-| Text | the system font, 16 with 26 between lines | nothing to load, never too small |
+| Headline | the same font as the text, 31, bold (600); 27 on a phone | clear at a glance. A thin serif was tried first: where Georgia is missing, as on Linux and Android, it looked like an old newspaper |
+| Text | 16 with 26 between lines. `'Google Sans'` first, then the font of the device | Gmail in the browser has its own font and may use it; everyone else gets the modern font of their device. Nothing to load, never too small |
 | Code | 40, bold, one line | read from the phone while typing on the computer |
 | Button | brand colour, corners 8, at the side where the text begins | in the middle it looks like an advert |
 | Logo | 34 high | the reader already sees the sender in the inbox |
