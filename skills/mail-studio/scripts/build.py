@@ -91,6 +91,15 @@ def tone(colour, want):
     return "#" + "".join(f"{round(x * 255):02X}" for x in colorsys.hls_to_rgb(h, want, min(s, .6)))
 
 
+def readable(colour):
+    """The colour itself, or a darker one of the same hue when nobody could read it as text on the white sheet."""
+    h, light_, s = colorsys.rgb_to_hls(*(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    while ratio(colour, PAPER) < 4.5:
+        light_ -= .01
+        colour = "#" + "".join(f"{round(x * 255):02X}" for x in colorsys.hls_to_rgb(h, light_, s))
+    return colour
+
+
 def ink_on(colour):
     return "#FFFFFF" if ratio("#FFFFFF", colour) >= 4.5 else "#1F1A1D"
 
@@ -147,7 +156,7 @@ def build(mail, brand, name):
         # the address may be in Latin letters: each line takes the direction of its own first letter
         where = "\n".join(f"\u2068{isolate(x)}\u2069" for x in where.split("\n"))
     side, end, lh = ("right", "left", 28) if rtl else ("left", "right", 26)
-    key, d_key = MOODS[mood][0] or main, MOODS[mood][1] or tone(main, .82)
+    key, d_key = MOODS[mood][0] or readable(main), MOODS[mood][1] or tone(main, .82)
     d_btn = tone(main, .82)
     pics = brand["pictures"].rstrip("/")
     top, land = f"{pics}/top-{mood}.png", f"{pics}/land-{mood}{'-rtl' if rtl else ''}.png"
@@ -189,7 +198,7 @@ def build(mail, brand, name):
                 strong = bool(now and now[0])
                 colour, cls, dot = (key, "key", key) if strong else (MUTED, "muted", "#CFC4CB")
                 rows += (
-                    f'<tr><td class="when {cls}" valign="top" width="84" style="padding:8px 0;{font(14, 22)};color:{colour};'
+                    f'<tr><td class="when {cls}" valign="top" width="72" style="padding:8px {'0 8px 12px' if rtl else '12px 8px 0'};{font(14, 22)};color:{colour};'
                     f'white-space:nowrap">{words(when)}</td><td valign="top" width="22" style="padding:14px 0 0">'
                     # Outlook on Windows ignores the size of a div and would draw a bar, so it gets a letter
                     f'<!--[if mso]><span style="font-size:14px;line-height:14px;color:{dot}">&#9679;</span><![endif]-->'
@@ -234,10 +243,12 @@ def build(mail, brand, name):
         src = address(brand["logo"], "logo")
         dark = brand.get("logo_dark")
         size = f'height="{int(brand.get("logo_height", 34))}" width="{int(brand.get("logo_width", 34))}"'
-        logo = f'<img class="{"logo" if dark else ""}" src="{src}" {size} alt="{html.escape(brand["name"])}" style="display:block;border:0">'
+        # where pictures are off, the name stands in its place: small, so that two lines fit
+        face = f'alt="{html.escape(brand["name"])}" style="border:0;{font(14, 17, 600)};color:'
+        logo = f'<img class="ink{" logo" if dark else ""}" src="{src}" {size} {face}{INK};display:block">'
         if dark:
-            logo += (f'<!--[if !mso]><!--><img class="logo-dark" src="{address(dark, "logo_dark")}" {size} alt="" '
-                     'style="display:none;border:0"><!--<![endif]-->')
+            logo += (f'<!--[if !mso]><!--><img class="logo-dark" src="{address(dark, "logo_dark")}" {size} {face}{D_INK};display:none">'
+                     "<!--<![endif]-->")
 
     # the last short word never stands alone on a line
     title = re.sub(r"(?<=\S) (\S{1,10})$", r"&nbsp;\1", words(mail["title"])) if mail["title"].count(" ") > 2 and not TAG.search(mail["title"]) else words(mail["title"])
@@ -256,7 +267,7 @@ def build(mail, brand, name):
 <title>{escape(plain(mail["subject"]))}</title>
 <style>
 :root{{color-scheme:light dark}}body{{margin:0;padding:0}}
-@media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:72px!important}}}}
+@media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:60px!important}}}}
 @media(prefers-color-scheme:dark){{{dark_css}}}
 </style>
 <!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif !important}}</style><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->

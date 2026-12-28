@@ -53,5 +53,16 @@ class ForGo(unittest.TestCase):
             self.assertEqual(build.for_go(x), x)
 
 
+class Readable(unittest.TestCase):
+    def test_every_brand_colour_as_text(self):
+        for colour in ("#F2B705", "#FFFFFF", "#9BE7C4", "#5B4B8A", "#000000"):
+            self.assertGreaterEqual(build.ratio(build.readable(colour), build.PAPER), 4.5)
+        self.assertEqual(build.readable("#5B4B8A"), "#5B4B8A")
+
+    def test_both_logos_say_the_name(self):
+        page, _, _ = made([{"text": "x"}], {"logo": "https://a.example/l.png", "logo_dark": "https://a.example/d.png"})
+        self.assertEqual(page.count('alt="Lantern"'), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
