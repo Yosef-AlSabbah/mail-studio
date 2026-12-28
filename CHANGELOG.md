@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 1.3.0 (28 December 2026)
 - **Questions first.** Before a new mail, the skill asks what it is for, who gets it and how it should look and sound: a few questions at a time, each with a suggestion. Then a short plan to say yes to. The answers stay in `mail-studio.md` in the project. A small change to a mail that exists needs no interview.
 - **Arabic, Hebrew, Persian, Urdu**: codes such as 482 913, phone numbers without +, dates such as 2026-12-30, 100 GB, -15% and an address in Latin letters were shown back to front when they were written into the text. Placeholders were right before.
 - **Servers in Go**: `--go` escaped `{{ .Name }}`, but not `{{ .Name | upper }}`, `{{ printf "%s" .Name }}` or `{{ index .Names 0 }}`. If your mails use such values, build them again.
