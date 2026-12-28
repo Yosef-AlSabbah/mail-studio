@@ -4,7 +4,7 @@
 ```bash
 python3 scripts/check.py out/*.html
 ```
-Size, missing plain text, pictures and links without https, more than one button, a code that offers to be turned off.
+Size, missing plain text, pictures and links without https, a text from the right without `dir="rtl"`, more than one button, a code that offers to be turned off. It reads mails written by hand too.
 
 ## 2. Pictures of every message
 ```bash

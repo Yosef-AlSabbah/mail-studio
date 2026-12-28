@@ -47,12 +47,13 @@ Then write in a new chat:
 
 > Use mail-studio. Our booking e-mails look boring. Our colour is #0F6B6B.
 
-Claude looks at what your app sends, writes the texts, shows you pictures, and builds after your yes.
+Claude first looks at what is there and asks you a few short questions, each with a suggestion: what the mail is for, who gets it, how it should sound. "You choose" is a fine answer. Then you get a short plan and pictures, and it builds after your yes. Your answers are kept in a small file, so the next mail matches.
 
 ## What you get
 
 | Step | You get | Chapter |
 | --- | --- | --- |
+| **Questions** | a short plan in plain words, before anything is built | [asking](skills/mail-studio/references/ask.md) |
 | **Words** | subject, title and text that a person would say | [words](skills/mail-studio/references/words.md) |
 | **Look** | pictures of your real messages to choose from | [look](skills/mail-studio/references/look.md) |
 | **Building** | HTML and plain text, ready for the templates of your app | [building](skills/mail-studio/references/build.md) |
@@ -77,7 +78,7 @@ This design was first made for [Sudoo.sh](https://sudoo.sh), a panel that runs O
 
 ## Without Claude
 
-The scripts work on their own. You need Python, and Node with Playwright for the pictures of finished mails.
+The scripts work on their own. You need Python with numpy and Pillow, and Node with Playwright for the pictures of finished mails. `uv` fetches the two for Python; without it, `pip install numpy pillow` and write `python3` in place of `uv run ... python`.
 
 ```bash
 cd skills/mail-studio
@@ -91,7 +92,7 @@ node scripts/shots.mjs out shots pictures
 | --- | --- |
 | `pictures.py` | draws the colour of the top and the landscape for your brand, 3 to 18 KB each |
 | `build.py` | turns a short JSON file into HTML and plain text |
-| `check.py` | finds the usual faults: too large, no plain text, pictures Gmail does not show |
+| `check.py` | finds the usual faults: too large, no plain text, pictures Gmail does not show, dead links |
 | `shots.mjs` | takes pictures: light, dark, phone, phone in dark mode, no pictures, and a dark mode forced by the mail program |
 
 ## What was tested

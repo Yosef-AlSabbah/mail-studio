@@ -24,7 +24,20 @@ BLOCKS = {"text", "code", "timeline", "rows", "button", "quiet"}
 
 
 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})")
-LTR = re.compile(r"[+€$£₪]\s?\d[\d.,()\s-]*\d|\d[\d.,]*\s?[€$£₪%]")
+# What would be shown back to front inside a sentence from the right. A range such as 10:00-10:30 is left alone: read from
+# the right it is correct as it stands.
+LTR = re.compile(r"""
+    https?://[^\s<>«»،؛]*[^\s<>«»،؛؟.,!?)]                       # a web address
+  | (?<![\w.,:/])(?<![A-Za-z]-)(?:
+        [-−]?[+\#€$£₪]\s?\d(?:[\d.,()\s-]*\d)?%?                # +34 950 555 014, $51.00, -$5, #1042
+      | [-−]?\d(?:[\d.,:]*\d)?\s?(?:[€$£₪%]|(?:[A-Z]{2,3}|kg|km|cm|mm|ml)\b)   # 15%, -15%, 100 GB, 09:41 UTC
+    )
+  | (?<![\w.,:/-])(?:
+        0\d{1,3}(?:[ -]\d{3,})+(?![\w:]|[.,/-]\d)              # 050 123 4567, 059-1234567
+      | \d+(?:-\d+){2,}(?![\w:]|[.,/-]\d)                      # 2026-12-30
+      | \d+(?:[ ]\d{2,})+(?![\w:]|[.,/-]\d)                    # 482 913
+      | [-−]\d(?:[\d.,]*\d)?                                   # -5
+    )""", re.X)
 
 
 def escape(text, quote=False):
@@ -33,7 +46,8 @@ def escape(text, quote=False):
 
 
 def isolate(text):
-    """In text from the right: placeholders, amounts and phone numbers keep their own direction (invisible marks)."""
+    """In text from the right: placeholders, amounts, dates, codes and phone numbers keep their own direction, with
+    invisible marks."""
     return "".join(f"\u2068{x}\u2069" if x.startswith("{{") else x if x.startswith("{%")
                    else LTR.sub(lambda m: "\u2066" + m.group(0).replace(" ", "\u00a0") + "\u2069", x)
                    for x in TAG.split(text))
@@ -77,14 +91,23 @@ def tone(colour, want):
     return "#" + "".join(f"{round(x * 255):02X}" for x in colorsys.hls_to_rgb(h, want, min(s, .6)))
 
 
+def readable(colour):
+    """The colour itself, or a darker one of the same hue when nobody could read it as text on the white sheet."""
+    h, light_, s = colorsys.rgb_to_hls(*(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    while ratio(colour, PAPER) < 4.5:
+        light_ -= .01
+        colour = "#" + "".join(f"{round(x * 255):02X}" for x in colorsys.hls_to_rgb(h, light_, s))
+    return colour
+
+
 def ink_on(colour):
     return "#FFFFFF" if ratio("#FFFFFF", colour) >= 4.5 else "#1F1A1D"
 
 
 def address(link, where):
-    """Only web and mail addresses, or one placeholder: never javascript: or data:."""
-    if not re.match(r"(https://|mailto:|\{\{[^{}]+\}\}$|\{%[^{}]+%\}$)", link):
-        sys.exit(f"{where}: {link!r} is not https://, mailto: or a {{{{ placeholder }}}}")
+    """Only web and mail addresses, telephone numbers, or one placeholder: never javascript: or data:."""
+    if not re.match(r"(https://|mailto:|tel:\+?[\d-]+$|\{\{[^{}]+\}\}$|\{%[^{}]+%\}$)", link):
+        sys.exit(f"{where}: {link!r} is not https://, mailto:, tel: or a {{{{ placeholder }}}}")
     return escape(link, True)
 
 
@@ -95,6 +118,11 @@ def words(text):
 
 def plain(text):
     return re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+
+
+def listed(lines, before, after, last=""):
+    """Rows of the plain text, one under the other. The tags touch the rows, or a loop would leave empty lines."""
+    return (before + "\n".join(lines) + "\n" + after + last).strip("\n")
 
 
 def button(label, link, brand, rtl):
@@ -127,10 +155,13 @@ def build(mail, brand, name):
     if not re.fullmatch(r"#[0-9A-F]{6}", main):
         sys.exit(f"{main} is not a colour like #5B4B8A")
     rtl = lang.split("-")[0] in RTL
+    where = brand["address"]
     if rtl:
         mail = turned(mail)
+        # the address may be in Latin letters: each line takes the direction of its own first letter
+        where = "\n".join(f"\u2068{isolate(x)}\u2069" for x in where.split("\n"))
     side, end, lh = ("right", "left", 28) if rtl else ("left", "right", 26)
-    key, d_key = MOODS[mood][0] or main, MOODS[mood][1] or tone(main, .82)
+    key, d_key = MOODS[mood][0] or readable(main), MOODS[mood][1] or tone(main, .82)
     d_btn = tone(main, .82)
     pics = brand["pictures"].rstrip("/")
     top, land = f"{pics}/top-{mood}.png", f"{pics}/land-{mood}{'-rtl' if rtl else ''}.png"
@@ -149,7 +180,7 @@ def build(mail, brand, name):
             sys.exit(f"{name}: 'before' and 'after' hold only tags of the template engine")
         if kind not in ("rows", "timeline"):
             out.append(before)
-        txt.append(before)
+            txt.append(before)
         if kind == "text":
             out.append(para(words(value)))
             txt.append(plain(value))
@@ -167,43 +198,46 @@ def build(mail, brand, name):
             out.append(button(value, link, main, rtl))
             txt.append(f"{value}: {block['link']}")
         elif kind == "timeline":
-            rows = ""
+            rows, lines = "", []
             for when, what, *now in value:
                 strong = bool(now and now[0])
                 colour, cls, dot = (key, "key", key) if strong else (MUTED, "muted", "#CFC4CB")
                 rows += (
-                    f'<tr><td class="when {cls}" valign="top" width="84" style="padding:8px 0;{font(14, 22)};color:{colour};'
+                    f'<tr><td class="when {cls}" valign="top" width="72" style="padding:8px {'0 8px 12px' if rtl else '12px 8px 0'};{font(14, 22)};color:{colour};'
                     f'white-space:nowrap">{words(when)}</td><td valign="top" width="22" style="padding:14px 0 0">'
-                    f'<div class="{"dot-key" if strong else "dot"}" style="width:9px;height:9px;border-radius:9px;'
-                    f'background:{dot};font-size:0;line-height:0">&nbsp;</div></td><td class="{"key" if strong else "ink"}" '
+                    # Outlook on Windows ignores the size of a div and would draw a bar, so it gets a letter
+                    f'<!--[if mso]><span style="font-size:14px;line-height:14px;color:{dot}">&#9679;</span><![endif]-->'
+                    f'<!--[if !mso]><!--><div class="{"dot-key" if strong else "dot"}" style="width:9px;height:9px;border-radius:9px;'
+                    f'background:{dot};font-size:0;line-height:0">&nbsp;</div><!--<![endif]--></td><td class="{"key" if strong else "ink"}" '
                     f'style="padding:8px 0;{font(15, 22, 600 if strong else 400)};color:{key if strong else INK}">{words(what)}</td></tr>'
                 )
-                txt.append(f"{plain(when)}  {plain(what)}")
+                lines.append(f"{plain(when)}  {plain(what)}")
+            txt.append(listed(lines, before, after))
             out.append(f'<table {T} width="100%" style="margin:6px 0 24px">{before}{rows}{after}</table>')
         elif kind == "rows":
             cell = f"padding:9px 0;{font(15, 22)};color:{INK}"
             rows = "".join(f'<tr><td class="ink" style="{cell}">{words(a)}</td><td class="ink" align="{end}" style="{cell}">'
                            f"{words(b)}</td></tr>" for a, b in value)
             rows = before + rows + after
-            txt += [f"{plain(a)}: {plain(b)}" for a, b in value]
-            txt.append(after)
+            lines = [f"{plain(a)}: {plain(b)}" for a, b in value]
+            total = ""
             if block.get("total"):
                 a, b = block["total"]
                 rows += (f'<tr><td class="muted line" style="border-top:1px solid {LINE};padding:14px 0 0;{font(14, 26)};'
                          f'color:{MUTED}">{words(a)}</td><td class="ink line" align="{end}" style="border-top:1px solid {LINE};'
                          f'padding:14px 0 0;{font(20, 26, 600)};color:{INK}">{words(b)}</td></tr>')
-                txt.append(f"{plain(a)}: {plain(b)}")
+                total = f"{plain(a)}: {plain(b)}"
+            txt.append(listed(lines, before, after, total))
             out.append(f'<table {T} width="100%" style="margin:6px 0 24px">{rows}</table>')
 
         if kind not in ("rows", "timeline"):
             out.append(after)
-        if kind != "rows":
             txt.append(after)
 
     sign = mail.get("sign", brand["name"])
     out.append(f'<p class="ink" style="margin:28px 0 0;{font(15, 22)};color:{INK}">{words(sign)}<br>'
-               f'<span class="muted" style="font-size:13px;color:{MUTED}">{words(brand["address"])}</span></p>')
-    txt.append(f"{plain(sign)}\n{brand['address']}")
+               f'<span class="muted" style="font-size:13px;color:{MUTED}">{words(where)}</span></p>')
+    txt.append(f"{plain(sign)}\n{where}")
     if mail.get("choose"):
         need(mail["choose"], "label", "link")
         link = address(mail["choose"]["link"], name)
@@ -215,10 +249,12 @@ def build(mail, brand, name):
         src = address(brand["logo"], "logo")
         dark = brand.get("logo_dark")
         size = f'height="{int(brand.get("logo_height", 34))}" width="{int(brand.get("logo_width", 34))}"'
-        logo = f'<img class="{"logo" if dark else ""}" src="{src}" {size} alt="{html.escape(brand["name"])}" style="display:block;border:0">'
+        # where pictures are off, the name stands in its place: small, so that two lines fit
+        face = f'alt="{html.escape(brand["name"])}" style="border:0;{font(14, 17, 600)};color:'
+        logo = f'<img class="ink{" logo" if dark else ""}" src="{src}" {size} {face}{INK};display:block">'
         if dark:
-            logo += (f'<!--[if !mso]><!--><img class="logo-dark" src="{address(dark, "logo_dark")}" {size} alt="" '
-                     'style="display:none;border:0"><!--<![endif]-->')
+            logo += (f'<!--[if !mso]><!--><img class="logo-dark" src="{address(dark, "logo_dark")}" {size} {face}{D_INK};display:none">'
+                     "<!--<![endif]-->")
 
     # the last short word never stands alone on a line
     title = re.sub(r"(?<=\S) (\S{1,10})$", r"&nbsp;\1", words(mail["title"])) if mail["title"].count(" ") > 2 and not TAG.search(mail["title"]) else words(mail["title"])
@@ -228,7 +264,7 @@ def build(mail, brand, name):
                ".btn-a": f"color:{ink_on(d_btn)}", ".logo": "display:none", ".logo-dark": "display:block"}
     dark_css = "".join(f"{k}{{{v}!important}}" for k, v in colours.items())
     page = f"""<!DOCTYPE html>
-<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}">
+<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -237,10 +273,10 @@ def build(mail, brand, name):
 <title>{escape(plain(mail["subject"]))}</title>
 <style>
 :root{{color-scheme:light dark}}body{{margin:0;padding:0}}
-@media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:72px!important}}}}
+@media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:60px!important}}}}
 @media(prefers-color-scheme:dark){{{dark_css}}}
 </style>
-<!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif!important}}</style><![endif]-->
+<!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif !important}}</style><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
 </head>
 <body class="page" style="margin:0;padding:0;background-color:{PAGE}">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{escape(mail["preheader"])}{"&#8199;&#847; " * 40}</div>
@@ -265,7 +301,13 @@ def build(mail, brand, name):
 def for_go(page):
     """text/template of Go escapes nothing by itself, so every value in the HTML goes through its `html`. The other
     package, html/template, escapes alone but takes out all comments, and with them the button of Outlook."""
-    return re.sub(r"\{\{-?\s*([.$][\w.]*)\s*-?\}\}", r"{{ \1 | html }}", page)
+    def one(m):
+        start, inside, end = m.groups()
+        # words that print nothing, comments, and values that are only given a name
+        if re.match(r"(if|else|end|range|with|define|template|block|break|continue)\b|/\*|\$\w*(\s*,\s*\$\w+)?\s*:?=", inside):
+            return m.group(0)
+        return m.group(0) if re.search(r"^html\s|\|\s*html$", inside) else f"{{{{{start or ' '}{inside} | html{end or ' '}}}}}"
+    return re.sub(r"\{\{(-\s|)\s*(.*?)\s*(\s-|)\}\}", one, page)
 
 
 def main():
