@@ -24,7 +24,20 @@ BLOCKS = {"text", "code", "timeline", "rows", "button", "quiet"}
 
 
 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})")
-LTR = re.compile(r"[+€$£₪]\s?\d[\d.,()\s-]*\d|\d[\d.,]*\s?[€$£₪%]")
+# What would be shown back to front inside a sentence from the right. A range such as 10:00-10:30 is left alone: read from
+# the right it is correct as it stands.
+LTR = re.compile(r"""
+    https?://[^\s<>«»،؛]*[^\s<>«»،؛؟.,!?)]                       # a web address
+  | (?<![\w.,:/])(?<![A-Za-z]-)(?:
+        [-−]?[+\#€$£₪]\s?\d(?:[\d.,()\s-]*\d)?%?                # +34 950 555 014, $51.00, -$5, #1042
+      | [-−]?\d(?:[\d.,:]*\d)?\s?(?:[€$£₪%]|(?:[A-Z]{2,3}|kg|km|cm|mm|ml)\b)   # 15%, -15%, 100 GB, 09:41 UTC
+    )
+  | (?<![\w.,:/-])(?:
+        0\d{1,3}(?:[ -]\d{3,})+(?![\w:]|[.,/-]\d)              # 050 123 4567, 059-1234567
+      | \d+(?:-\d+){2,}(?![\w:]|[.,/-]\d)                      # 2026-12-30
+      | \d+(?:[ ]\d{2,})+(?![\w:]|[.,/-]\d)                    # 482 913
+      | [-−]\d(?:[\d.,]*\d)?                                   # -5
+    )""", re.X)
 
 
 def escape(text, quote=False):
@@ -33,7 +46,8 @@ def escape(text, quote=False):
 
 
 def isolate(text):
-    """In text from the right: placeholders, amounts and phone numbers keep their own direction (invisible marks)."""
+    """In text from the right: placeholders, amounts, dates, codes and phone numbers keep their own direction, with
+    invisible marks."""
     return "".join(f"\u2068{x}\u2069" if x.startswith("{{") else x if x.startswith("{%")
                    else LTR.sub(lambda m: "\u2066" + m.group(0).replace(" ", "\u00a0") + "\u2069", x)
                    for x in TAG.split(text))
@@ -127,8 +141,11 @@ def build(mail, brand, name):
     if not re.fullmatch(r"#[0-9A-F]{6}", main):
         sys.exit(f"{main} is not a colour like #5B4B8A")
     rtl = lang.split("-")[0] in RTL
+    where = brand["address"]
     if rtl:
         mail = turned(mail)
+        # the address may be in Latin letters: each line takes the direction of its own first letter
+        where = "\n".join(f"\u2068{isolate(x)}\u2069" for x in where.split("\n"))
     side, end, lh = ("right", "left", 28) if rtl else ("left", "right", 26)
     key, d_key = MOODS[mood][0] or main, MOODS[mood][1] or tone(main, .82)
     d_btn = tone(main, .82)
@@ -202,8 +219,8 @@ def build(mail, brand, name):
 
     sign = mail.get("sign", brand["name"])
     out.append(f'<p class="ink" style="margin:28px 0 0;{font(15, 22)};color:{INK}">{words(sign)}<br>'
-               f'<span class="muted" style="font-size:13px;color:{MUTED}">{words(brand["address"])}</span></p>')
-    txt.append(f"{plain(sign)}\n{brand['address']}")
+               f'<span class="muted" style="font-size:13px;color:{MUTED}">{words(where)}</span></p>')
+    txt.append(f"{plain(sign)}\n{where}")
     if mail.get("choose"):
         need(mail["choose"], "label", "link")
         link = address(mail["choose"]["link"], name)

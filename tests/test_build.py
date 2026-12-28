@@ -1,0 +1,38 @@
+"""python3 -m unittest discover tests"""
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "skills/mail-studio/scripts"))
+import build  # noqa: E402
+
+BRAND = {"name": "Lantern", "address": "12 Olive Street", "colour": "#5B4B8A", "pictures": "https://app.lantern.example/mail"}
+
+
+def made(blocks, brand=None, **mail):
+    return build.build({"subject": "s", "preheader": "p", "title": "t", "blocks": blocks, **mail}, {**BRAND, **(brand or {})}, "test")
+
+
+class FromTheRight(unittest.TestCase):
+    def test_kept_in_order(self):
+        for x in ("482 913", "050 123 4567", "0599-123-456", "059-1234567", "+34 950 555 014", "2026-12-30", "100 GB",
+                  "09:41 UTC", "$5", "$51.00", "-$5", "-15%", "15%", "-5", "#1042", "250 SAR", "https://a.example/b/?c=1"):
+            shown = "\u2066" + x.replace(" ", "\u00a0") + "\u2069"
+            self.assertEqual(build.isolate(f"قبل {x}، بعد"), f"قبل {shown}، بعد")
+            self.assertEqual(build.isolate(x), shown)
+
+    def test_both_ends_of_a_price_range(self):
+        self.assertEqual(build.isolate("$5-$10"), "\u2066$5\u2069-\u2066$10\u2069")
+
+    def test_left_alone(self):
+        for x in ("من 10:00-10:30 غدًا", "خلال 24-48 ساعة", "يوم 27 10:00", "5 أشخاص", "في 28/12/2026", "SAR 250.00", "INV-2026-0042"):
+            self.assertEqual(build.isolate(x), x)
+
+    def test_address_in_latin_letters(self):
+        page, text, _ = made([{"text": "x"}], lang="ar")
+        self.assertIn("\u206812 Olive Street\u2069", page)
+        self.assertIn("\u206812 Olive Street\u2069", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
