@@ -1,0 +1,22 @@
+{
+  "lang": "en",
+  "mood": "calm",
+  "subject": "Lina Haddad invites you to Acme Retail",
+  "preheader": "The invitation is open until 4 January.",
+  "title": "Lina would like you on the team.",
+  "blocks": [
+    {
+      "text": "Hi Omar,"
+    },
+    {
+      "text": "Lina Haddad invites you to work on **Acme Retail**. You will see its orders and reports, and you can change prices."
+    },
+    {
+      "text": "The invitation is yours alone and stays open until 4 January."
+    },
+    {
+      "button": "Join Acme Retail",
+      "link": "https://app.lantern.example/invitation"
+    }
+  ]
+}

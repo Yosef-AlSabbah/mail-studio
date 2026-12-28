@@ -1,0 +1,35 @@
+{
+  "lang": "en",
+  "mood": "calm",
+  "subject": "Your receipt for January: $51.00",
+  "preheader": "Paid with Visa 4242. Nothing left to do.",
+  "title": "Paid. Thank you.",
+  "blocks": [
+    {
+      "text": "Hi Sam,"
+    },
+    {
+      "text": "This is your receipt for January. There is nothing left for you to do."
+    },
+    {
+      "rows": [
+        [
+          "Team plan, 5 people",
+          "$45.00"
+        ],
+        [
+          "Extra storage, 100 GB",
+          "$6.00"
+        ]
+      ],
+      "total": [
+        "Paid with Visa 4242",
+        "$51.00"
+      ]
+    },
+    {
+      "button": "Get the PDF",
+      "link": "https://app.lantern.example/receipts/january.pdf"
+    }
+  ]
+}

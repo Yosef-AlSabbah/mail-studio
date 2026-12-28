@@ -1,0 +1,43 @@
+{
+  "lang": "en",
+  "mood": "done",
+  "subject": "Lina’s change is live",
+  "preheader": "Live since 14:26. You can go back until tomorrow.",
+  "title": "Lina’s change is live.",
+  "choose": {
+    "label": "Choose which e-mails you get",
+    "link": "https://app.lantern.example/mail"
+  },
+  "blocks": [
+    {
+      "text": "Hi Sam,"
+    },
+    {
+      "text": "“Show the discount on invoices” is now in your shop. It stayed open the whole time."
+    },
+    {
+      "timeline": [
+        [
+          "14:22",
+          "Lina sent the change"
+        ],
+        [
+          "14:25",
+          "Backup made, 212 tests passed"
+        ],
+        [
+          "14:26",
+          "Live",
+          true
+        ]
+      ]
+    },
+    {
+      "text": "Not what you expected? You can go back until 14:26 tomorrow."
+    },
+    {
+      "button": "Open the shop",
+      "link": "https://app.lantern.example/shop"
+    }
+  ]
+}

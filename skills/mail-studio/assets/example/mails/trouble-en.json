@@ -1,0 +1,43 @@
+{
+  "lang": "en",
+  "mood": "trouble",
+  "subject": "Last night’s backup stopped halfway",
+  "preheader": "Nothing is lost. Free 6 GB before 02:00 and it will go through.",
+  "title": "Last night’s backup stopped halfway.",
+  "choose": {
+    "label": "Choose which e-mails you get",
+    "link": "https://app.lantern.example/mail"
+  },
+  "blocks": [
+    {
+      "text": "Hi Sam,"
+    },
+    {
+      "text": "The disk filled up during the backup of **your shop**. Nothing is lost: the shop kept running, and the backup from the night before is safe."
+    },
+    {
+      "timeline": [
+        [
+          "27 Dec",
+          "Last good backup, 18 GB"
+        ],
+        [
+          "02:00",
+          "The disk was full: 18 GB needed, 12 free",
+          true
+        ],
+        [
+          "Tonight",
+          "The next try, at 02:00"
+        ]
+      ]
+    },
+    {
+      "text": "Free 6 GB before then and it will go through."
+    },
+    {
+      "button": "Make room",
+      "link": "https://app.lantern.example/storage"
+    }
+  ]
+}

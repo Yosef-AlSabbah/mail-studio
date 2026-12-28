@@ -1,0 +1,5 @@
+*.skill
+__pycache__/
+out/
+shots/
+node_modules/

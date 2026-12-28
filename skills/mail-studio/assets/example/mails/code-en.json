@@ -1,0 +1,18 @@
+{
+  "lang": "en",
+  "mood": "calm",
+  "subject": "482 913 is your sign-in code",
+  "preheader": "It works once, until 09:51.",
+  "title": "Come on in, Sam.",
+  "blocks": [
+    {
+      "text": "Type this code on the page you left open.\nIt works once, until 09:51."
+    },
+    {
+      "code": "482 913"
+    },
+    {
+      "quiet": "Not you? You can leave this message. Nobody gets in without the code, so keep it to yourself."
+    }
+  ]
+}

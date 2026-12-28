@@ -1,0 +1,23 @@
+name: Check
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  faults:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: erkamyaman/safe-anything@3e804d8bd96ef9a61eaa5cb9408e963a4ab9d5f4 # v1.2.1
+        with: { version: v1.2.1, fail-on: high }
+  mails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: python3 scripts/build.py --brand assets/example/brand.json --out "$RUNNER_TEMP/out" assets/example/mails/*.json
+        working-directory: skills/mail-studio
+      - run: python3 skills/mail-studio/scripts/check.py "$RUNNER_TEMP"/out/*.html

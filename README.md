@@ -1,0 +1,96 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" width="120" height="120" alt="An envelope whose flap is a valley, with the sun rising in it">
+</p>
+
+<h1 align="center">mail-studio</h1>
+
+<p align="center"><b>E-mails from your app that people like to open.</b><br>
+One Claude skill that writes, designs and builds them: sign-in codes, invitations, receipts, alerts, good news.<br>
+In the colours of your brand, in light and dark, from the left and from the right.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="docs/assets/licence.svg" alt="Licence: MIT"></a>
+  <img src="docs/assets/dark.svg" alt="Dark mode: built in">
+  <img src="docs/assets/languages.svg" alt="Languages: left and right">
+</p>
+
+<p align="center"><b><a href="#quick-start">Install</a></b> · <a href="https://github.com/Yosef-AlSabbah/mail-studio/releases">Releases</a> · <a href="#what-you-get">What you get</a> · <a href="#what-was-tested">What was tested</a> · <a href="CHANGELOG.md">Changes</a><br>
+Made by <a href="https://github.com/Yosef-AlSabbah">Yosef AlSabbah</a></p>
+
+<p align="center">
+  <img src="docs/assets/hero.png" alt="Four e-mails of an invented app: an invitation in purple, a backup that stopped in orange, good news in green and dark mode, and the backup message in Arabic on a phone.">
+  <br>
+  <sub>Lantern is invented. The mails are the examples in this repository, drawn by a browser.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><b>A letter</b><br>It says what happened, what it means, and the one thing to do. No walls of text, no "Dear user".</td>
+    <td width="25%" valign="top"><b>Three moods</b><br>Your colour for everyday things, orange when something failed, green when something worked.</td>
+    <td width="25%" valign="top"><b>Your brand</b><br>Give one colour. The hills, the button and its text follow, and stay readable.</td>
+    <td width="25%" valign="top"><b>Both directions</b><br>Arabic, Hebrew, Persian and Urdu are laid out from the right, landscape included.</td>
+  </tr>
+</table>
+
+## Quick start
+
+**Claude Code:**
+
+```
+/plugin marketplace add Yosef-AlSabbah/mail-studio
+/plugin install mail-studio@mail-studio
+```
+
+**Claude on the web or phone:** download `mail-studio.skill` from the [latest release](https://github.com/Yosef-AlSabbah/mail-studio/releases/latest) and upload it where you manage your skills.
+
+Then write in a new chat:
+
+> Use mail-studio. Our booking e-mails look boring. Our colour is #0F6B6B.
+
+Claude looks at what your app sends, writes the texts, shows you pictures, and builds after your yes.
+
+## What you get
+
+| Step | You get | Chapter |
+| --- | --- | --- |
+| **Words** | subject, title and text that a person would say | [words](skills/mail-studio/references/words.md) |
+| **Look** | pictures of your real messages to choose from | [look](skills/mail-studio/references/look.md) |
+| **Building** | HTML and plain text, ready for the templates of your app | [building](skills/mail-studio/references/build.md) |
+| **From the right** | Arabic, Hebrew, Persian, Urdu | [right to left](skills/mail-studio/references/right-to-left.md) |
+| **Testing** | every message in six looks, and a list for real inboxes | [testing](skills/mail-studio/references/test.md) |
+
+<p align="center">
+  <img src="docs/assets/more.png" alt="The same design for other brands: teal, yellow in Arabic, red in dark mode, and a sign-in code in purple.">
+  <br>
+  <sub>The same design with other colours.</sub>
+</p>
+
+## Without Claude
+
+The scripts work on their own. You need Python, and Node with Playwright for the pictures of finished mails.
+
+```bash
+cd skills/mail-studio
+uv run --with numpy --with pillow python scripts/pictures.py --brand "#0F6B6B" --out pictures
+python3 scripts/build.py --brand assets/example/brand.json --out out assets/example/mails/*.json
+python3 scripts/check.py out/*.html
+node scripts/shots.mjs out shots pictures
+```
+
+| Script | Does |
+| --- | --- |
+| `pictures.py` | draws the colour of the top and the landscape for your brand, 3 to 18 KB each |
+| `build.py` | turns a short JSON file into HTML and plain text |
+| `check.py` | finds the usual faults: too large, no plain text, pictures Gmail does not show |
+| `shots.mjs` | takes pictures: light, dark, phone, phone in dark mode, no pictures, and a dark mode forced by the mail program |
+
+## What was tested
+
+- The eight examples, and two of them again in five brand colours, in all six looks in Chromium.
+- A mail with a list, dates and awkward names through real Django templates.
+- By a helper who had never seen it, for an invented hotel. What it stumbled over is repaired.
+- **Not yet in real inboxes.** The HTML follows the known rules of Gmail, Apple Mail and Outlook, but a browser is not Outlook. Send yourself one before you send it to customers, and please [say what you saw](https://github.com/Yosef-AlSabbah/mail-studio/issues).
+
+## Licence
+
+[MIT](LICENSE): use it, change it, sell what you make with it. The pictures it draws for you are yours. [Skills that were read before it was made](skills/mail-studio/references/sources.md), none of them copied.

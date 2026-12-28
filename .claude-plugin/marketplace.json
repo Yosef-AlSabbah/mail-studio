@@ -1,0 +1,14 @@
+{
+  "name": "mail-studio",
+  "owner": {
+    "name": "Yosef-AlSabbah"
+  },
+  "plugins": [
+    {
+      "name": "mail-studio",
+      "source": "./",
+      "description": "Designs and builds the e-mails an app sends."
+    }
+  ],
+  "description": "One skill for beautiful e-mails."
+}
