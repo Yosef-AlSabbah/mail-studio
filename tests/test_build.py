@@ -64,5 +64,15 @@ class Readable(unittest.TestCase):
         self.assertEqual(page.count('alt="Lantern"'), 2)
 
 
+class PlainText(unittest.TestCase):
+    def test_rows_stand_together(self):
+        _, text, _ = made([{"rows": [["a", "1"], ["b", "2"]], "total": ["c", "3"]}, {"timeline": [["1", "x"], ["2", "y"]]}])
+        self.assertIn("\n\na: 1\nb: 2\nc: 3\n\n1  x\n2  y\n\n", text)
+
+    def test_a_loop_leaves_no_empty_lines(self):
+        _, text, _ = made([{"rows": [["{{ x }}", "1"]], "before": "{% for x in y %}", "after": "{% endfor %}", "total": ["c", "3"]}])
+        self.assertIn("{% for x in y %}{{ x }}: 1\n{% endfor %}c: 3", text)
+
+
 if __name__ == "__main__":
     unittest.main()

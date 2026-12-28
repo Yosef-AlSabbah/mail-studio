@@ -120,6 +120,11 @@ def plain(text):
     return re.sub(r"\*\*(.+?)\*\*", r"\1", text)
 
 
+def listed(lines, before, after, last=""):
+    """Rows of the plain text, one under the other. The tags touch the rows, or a loop would leave empty lines."""
+    return (before + "\n".join(lines) + "\n" + after + last).strip("\n")
+
+
 def button(label, link, brand, rtl):
     ink = ink_on(brand)
     width = max(120, len(label) * 9 + 48)
@@ -175,7 +180,7 @@ def build(mail, brand, name):
             sys.exit(f"{name}: 'before' and 'after' hold only tags of the template engine")
         if kind not in ("rows", "timeline"):
             out.append(before)
-        txt.append(before)
+            txt.append(before)
         if kind == "text":
             out.append(para(words(value)))
             txt.append(plain(value))
@@ -193,7 +198,7 @@ def build(mail, brand, name):
             out.append(button(value, link, main, rtl))
             txt.append(f"{value}: {block['link']}")
         elif kind == "timeline":
-            rows = ""
+            rows, lines = "", []
             for when, what, *now in value:
                 strong = bool(now and now[0])
                 colour, cls, dot = (key, "key", key) if strong else (MUTED, "muted", "#CFC4CB")
@@ -206,26 +211,27 @@ def build(mail, brand, name):
                     f'background:{dot};font-size:0;line-height:0">&nbsp;</div><!--<![endif]--></td><td class="{"key" if strong else "ink"}" '
                     f'style="padding:8px 0;{font(15, 22, 600 if strong else 400)};color:{key if strong else INK}">{words(what)}</td></tr>'
                 )
-                txt.append(f"{plain(when)}  {plain(what)}")
+                lines.append(f"{plain(when)}  {plain(what)}")
+            txt.append(listed(lines, before, after))
             out.append(f'<table {T} width="100%" style="margin:6px 0 24px">{before}{rows}{after}</table>')
         elif kind == "rows":
             cell = f"padding:9px 0;{font(15, 22)};color:{INK}"
             rows = "".join(f'<tr><td class="ink" style="{cell}">{words(a)}</td><td class="ink" align="{end}" style="{cell}">'
                            f"{words(b)}</td></tr>" for a, b in value)
             rows = before + rows + after
-            txt += [f"{plain(a)}: {plain(b)}" for a, b in value]
-            txt.append(after)
+            lines = [f"{plain(a)}: {plain(b)}" for a, b in value]
+            total = ""
             if block.get("total"):
                 a, b = block["total"]
                 rows += (f'<tr><td class="muted line" style="border-top:1px solid {LINE};padding:14px 0 0;{font(14, 26)};'
                          f'color:{MUTED}">{words(a)}</td><td class="ink line" align="{end}" style="border-top:1px solid {LINE};'
                          f'padding:14px 0 0;{font(20, 26, 600)};color:{INK}">{words(b)}</td></tr>')
-                txt.append(f"{plain(a)}: {plain(b)}")
+                total = f"{plain(a)}: {plain(b)}"
+            txt.append(listed(lines, before, after, total))
             out.append(f'<table {T} width="100%" style="margin:6px 0 24px">{rows}</table>')
 
         if kind not in ("rows", "timeline"):
             out.append(after)
-        if kind != "rows":
             txt.append(after)
 
     sign = mail.get("sign", brand["name"])
