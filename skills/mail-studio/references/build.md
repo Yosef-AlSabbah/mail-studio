@@ -51,7 +51,7 @@ The brand is a second file: `name`, `address` (shown at the end), `colour`, `pic
 
 ## What mail programs do
 Mail is not the web. These rules are in `build.py`; keep them when writing by hand:
-- **Tables for the frame, styles on the elements.** Outlook on Windows draws with Word: it knows neither `max-width` nor flexbox, and ignores the padding of links. It gets a table of fixed width and a button drawn for it, in `<!--[if mso]>`.
+- **Tables for the frame, styles on the elements.** Outlook on Windows draws with Word: it knows neither `max-width` nor flexbox, and ignores the padding of links. It gets a table of fixed width, a button and dots of its own, in `<!--[if mso]>`. In its styles a space stands before `!important`, or it drops the rule.
 - **Pictures behind text may be missing** (classic Outlook, and wherever pictures are off), so the ground has a plain colour and the text never needs the picture. The landscape is a normal picture and shows in Outlook too.
 - **Gmail cuts off** messages over about 102 KB, and does not show pictures that are inside the message as `data:`.
 - **Dark mode comes in two kinds.** Apple Mail and others follow the colours of the message (`prefers-color-scheme`). Others recolour it themselves, and nothing can forbid it. Test both.

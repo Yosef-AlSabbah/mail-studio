@@ -191,8 +191,10 @@ def build(mail, brand, name):
                 rows += (
                     f'<tr><td class="when {cls}" valign="top" width="84" style="padding:8px 0;{font(14, 22)};color:{colour};'
                     f'white-space:nowrap">{words(when)}</td><td valign="top" width="22" style="padding:14px 0 0">'
-                    f'<div class="{"dot-key" if strong else "dot"}" style="width:9px;height:9px;border-radius:9px;'
-                    f'background:{dot};font-size:0;line-height:0">&nbsp;</div></td><td class="{"key" if strong else "ink"}" '
+                    # Outlook on Windows ignores the size of a div and would draw a bar, so it gets a letter
+                    f'<!--[if mso]><span style="font-size:14px;line-height:14px;color:{dot}">&#9679;</span><![endif]-->'
+                    f'<!--[if !mso]><!--><div class="{"dot-key" if strong else "dot"}" style="width:9px;height:9px;border-radius:9px;'
+                    f'background:{dot};font-size:0;line-height:0">&nbsp;</div><!--<![endif]--></td><td class="{"key" if strong else "ink"}" '
                     f'style="padding:8px 0;{font(15, 22, 600 if strong else 400)};color:{key if strong else INK}">{words(what)}</td></tr>'
                 )
                 txt.append(f"{plain(when)}  {plain(what)}")
@@ -245,7 +247,7 @@ def build(mail, brand, name):
                ".btn-a": f"color:{ink_on(d_btn)}", ".logo": "display:none", ".logo-dark": "display:block"}
     dark_css = "".join(f"{k}{{{v}!important}}" for k, v in colours.items())
     page = f"""<!DOCTYPE html>
-<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}">
+<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -257,7 +259,7 @@ def build(mail, brand, name):
 @media(max-width:600px){{.outer{{padding:0!important}}.sheet{{border-radius:0!important}}.land{{border-radius:0!important}}.in{{padding:36px 24px 24px!important}}.h{{font-size:27px!important}}.code{{font-size:36px!important}}.when{{width:72px!important}}}}
 @media(prefers-color-scheme:dark){{{dark_css}}}
 </style>
-<!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif!important}}</style><![endif]-->
+<!--[if mso]><style>td,p,a,li,div,h1{{font-family:'Segoe UI',Arial,sans-serif !important}}</style><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
 </head>
 <body class="page" style="margin:0;padding:0;background-color:{PAGE}">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{escape(mail["preheader"])}{"&#8199;&#847; " * 40}</div>
