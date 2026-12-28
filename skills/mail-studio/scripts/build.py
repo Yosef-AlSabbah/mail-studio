@@ -54,7 +54,7 @@ def fill(text, values, safe):
     def one(m):
         name = re.match(r"\{\{\s*([\w.]+)", m.group(0))
         value = values
-        for part in name.group(1).split(".") if name else []:
+        for part in name.group(1).strip(".").split(".") if name else []:
             value = value.get(part) if isinstance(value, dict) else None
         if name and value is None:
             print(f"no value for {m.group(0)}", file=sys.stderr)
@@ -262,12 +262,19 @@ def build(mail, brand, name):
     return page, head + "\n\n".join(x for x in txt if x) + "\n", plain(mail["subject"])
 
 
+def for_go(page):
+    """text/template of Go escapes nothing by itself, so every value in the HTML goes through its `html`. The other
+    package, html/template, escapes alone but takes out all comments, and with them the button of Outlook."""
+    return re.sub(r"\{\{-?\s*([.$][\w.]*)\s*-?\}\}", r"{{ \1 | html }}", page)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("mails", nargs="+", type=pathlib.Path)
     p.add_argument("--brand", required=True, type=pathlib.Path)
     p.add_argument("--out", default="out", type=pathlib.Path)
     p.add_argument("--values", type=pathlib.Path, help="JSON with sample values: only for looking, not for the app")
+    p.add_argument("--go", action="store_true", help="the server is in Go: escape every value in the HTML")
     a = p.parse_args()
     values = json.loads(a.values.read_text(encoding="utf-8")) if a.values else None
     brand = json.loads(a.brand.read_text(encoding="utf-8"))
@@ -276,6 +283,8 @@ def main():
         page, text, subject = build(json.loads(path.read_text(encoding="utf-8")), brand, path.stem)
         if values is not None:
             page, text, subject = fill(page, values, True), fill(text, values, False), fill(subject, values, False)
+        elif a.go:
+            page = for_go(page)
         (a.out / f"{path.stem}.subject.txt").write_text(subject + "\n", encoding="utf-8")
         (a.out / f"{path.stem}.html").write_text(page, encoding="utf-8")
         (a.out / f"{path.stem}.txt").write_text(text, encoding="utf-8")

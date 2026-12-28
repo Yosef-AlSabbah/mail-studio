@@ -42,6 +42,8 @@ The brand is a second file: `name`, `address` (shown at the end), `colour`, `pic
 - One file per message and language, as in `invite-en.json` and `invite-ar.json`, and the app chooses by the language of the person. Translating line by line with `{% trans %}` gives translated sentences instead of written ones.
 - `NAME.subject.txt` holds the subject, for the engine as well.
 - **The template engine must escape values.** Someone may call themselves `<b>Sam</b>`. Turn automatic escaping on, and check it with exactly such a name. The plain text and the subject must **not** be escaped, or people read `&#x27;` in them. Django escapes `.txt` files too: put `{% autoescape off %}` and `{% endautoescape %}` around them. Take line breaks out of values used in the subject.
+- **Go:** `html/template` takes out all comments, and with them the button that Outlook on Windows needs. Build with `--go`, which writes `{{ .Name | html }}` for every value, and read the files with `text/template`. Never put a value into the HTML by hand without `| html`. When writing the message with `mime/multipart`, close the writer before taking the bytes, or its end is missing; add `Date` and `Message-ID` if the provider does not.
+- **Save first, send afterwards**: write the message into a table in the same transaction and let one loop send it. Then nothing is lost while the provider is away, and nothing goes out for a change that was not saved.
 - Links in placeholders come from the app, never from what a user typed.
 - When the app already has templates, keep its names of placeholders and messages, and texts that administrators changed. Change the frame first, then the texts, each with its tests.
 - Send HTML and text together as `multipart/alternative`, text first.
