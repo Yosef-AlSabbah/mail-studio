@@ -1,6 +1,6 @@
 ---
 name: mail-studio
-description: Designs, writes and builds the e-mails that an app, shop or website sends, as short letters with colour fading in from the top and a landscape at the bottom. Makes the pictures in the colours of the brand, HTML that holds in Gmail, Apple Mail and Outlook, a plain text version, light and dark mode, and Arabic or Hebrew laid out from the right. Use it whenever somebody wants e-mails or an e-mail template designed, redesigned, rewritten or repaired: sign-in codes, invitations, receipts, welcome mails, password resets, alerts, reports, order and booking messages, "our e-mails look boring", "make a nice HTML email", "the mail looks broken in Outlook or in dark mode", also when they only name one message or do not say the word template.
+description: Designs, writes and builds the e-mails that an app, shop or website sends, as short letters with colour fading in from the top and a landscape at the bottom. Makes the pictures in the colours of the brand, HTML that holds in Gmail, Apple Mail and Outlook, a plain text version, light and dark mode, and Arabic or Hebrew laid out from the right. Use it whenever somebody wants e-mails or an e-mail template designed, redesigned, rewritten or repaired, such as sign-in codes, invitations, receipts, welcome mails, password resets, alerts, reports, order and booking messages, "our e-mails look boring", "make a nice HTML email", "the mail looks broken in Outlook or in dark mode", also when they only name one message or do not say the word template.
 ---
 
 # Mail studio
