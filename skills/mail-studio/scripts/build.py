@@ -282,7 +282,13 @@ def build(mail, brand, name):
 def for_go(page):
     """text/template of Go escapes nothing by itself, so every value in the HTML goes through its `html`. The other
     package, html/template, escapes alone but takes out all comments, and with them the button of Outlook."""
-    return re.sub(r"\{\{-?\s*([.$][\w.]*)\s*-?\}\}", r"{{ \1 | html }}", page)
+    def one(m):
+        start, inside, end = m.groups()
+        # words that print nothing, comments, and values that are only given a name
+        if re.match(r"(if|else|end|range|with|define|template|block|break|continue)\b|/\*|\$\w*(\s*,\s*\$\w+)?\s*:?=", inside):
+            return m.group(0)
+        return m.group(0) if re.search(r"^html\s|\|\s*html$", inside) else f"{{{{{start or ' '}{inside} | html{end or ' '}}}}}"
+    return re.sub(r"\{\{(-\s|)\s*(.*?)\s*(\s-|)\}\}", one, page)
 
 
 def main():

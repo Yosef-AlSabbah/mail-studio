@@ -34,5 +34,24 @@ class FromTheRight(unittest.TestCase):
         self.assertIn("\u206812 Olive Street\u2069", text)
 
 
+class ForGo(unittest.TestCase):
+    def test_every_value_is_escaped(self):
+        for before, after in {
+            "{{ .Name }}": "{{ .Name | html }}",
+            "{{ .Name | upper }}": "{{ .Name | upper | html }}",
+            '{{ printf "%s" .Name }}': '{{ printf "%s" .Name | html }}',
+            "{{ index .Tags 0 }}": "{{ index .Tags 0 | html }}",
+            "{{- .Name -}}": "{{- .Name | html -}}",
+            "{{ $x }}": "{{ $x | html }}",
+            "{{ .Ending }}": "{{ .Ending | html }}",
+        }.items():
+            self.assertEqual(build.for_go(before), after)
+
+    def test_what_prints_nothing_stays(self):
+        for x in ("{{ if .A }}", "{{ else }}", "{{- end }}", "{{ range $i, $x := .L }}", "{{ $x := .A }}", "{{ $x = .A }}",
+                  "{{/* a */}}", "{{ .A | html }}", "{{ html .A }}"):
+            self.assertEqual(build.for_go(x), x)
+
+
 if __name__ == "__main__":
     unittest.main()
