@@ -47,12 +47,13 @@ Then write in a new chat:
 
 > Use mail-studio. Our booking e-mails look boring. Our colour is #0F6B6B.
 
-Claude looks at what your app sends, writes the texts, shows you pictures, and builds after your yes.
+Claude first looks at what is there and asks you a few short questions, each with a suggestion: what the mail is for, who gets it, how it should sound. "You choose" is a fine answer. Then you get a short plan and pictures, and it builds after your yes. Your answers are kept in a small file, so the next mail matches.
 
 ## What you get
 
 | Step | You get | Chapter |
 | --- | --- | --- |
+| **Questions** | a short plan in plain words, before anything is built | [asking](skills/mail-studio/references/ask.md) |
 | **Words** | subject, title and text that a person would say | [words](skills/mail-studio/references/words.md) |
 | **Look** | pictures of your real messages to choose from | [look](skills/mail-studio/references/look.md) |
 | **Building** | HTML and plain text, ready for the templates of your app | [building](skills/mail-studio/references/build.md) |

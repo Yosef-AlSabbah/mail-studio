@@ -29,4 +29,4 @@ The landscape is one answer, not the only one. For a brand it does not suit, kee
 - nothing taken from other people's mails or from picture sites without a licence.
 
 ## Showing it to the owner
-Build three or four messages with `build.py` and sample values, and take their pictures: that is quick, and nothing in the app changes yet. Put four to six real messages on one picture, with their real texts: everyday, trouble, good news, one in dark mode, one on a phone, one in each language. Ask one question: is this the direction? Then show the next version instead of describing it.
+Build the messages with `build.py` and sample values, and take their pictures: that is quick, and nothing in the app changes yet. Put them on one picture, with their real texts, six at most: everyday, trouble, good news, one in dark mode, one on a phone, one in each language. For a single mail: light, dark and phone. Ask one question: is this the direction? Then show the next version instead of describing it.

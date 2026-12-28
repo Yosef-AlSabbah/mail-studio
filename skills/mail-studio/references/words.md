@@ -26,5 +26,6 @@ Write the words before the design. A good text in a plain mail works; a poor tex
 - Do not write "you can ignore this" about something the reader should check, such as a sign-in they did not make. Say what to do.
 - Security messages name what happened, when and from where, as far as the app knows, and where to go if it was not them.
 - **A code**: only the code, how long it works, and what to do if they did not ask for it. No button and no link to turn it off, because it is always sent. Never ask for a password or a code by mail.
-- **Adverts** follow other laws than messages about an account: they need consent and a link to stop them. This skill is about messages an app has to send. Do not mix an advert into a receipt.
+- **A link for a new password**: until when it works, that it works once, and "Not you? Your password has not changed. Do not pass this link on." If someone keeps asking for one, they should know where to write.
+- **Adverts** follow other laws than messages about an account: they need consent and a link to stop them. A newsletter goes only to people who asked for it, and its link to stop it is `choose` in `build.md`. Do not mix an advert into a receipt.
 - Read it aloud. What nobody would say to a customer across a table is written again.

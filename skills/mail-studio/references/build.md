@@ -1,5 +1,7 @@
 # Building
 
+For the first pictures, the chapter "A mail as a file" is enough. Read the rest after the yes to the look.
+
 ## A mail as a file
 `scripts/build.py` turns a small JSON file into HTML and plain text. `assets/example/mails` has eight of them.
 ```json
@@ -30,7 +32,9 @@ Any block may have `before` and `after` with tags of the template engine. In `ro
 ```json
 { "rows": [["{{ line.name }}", "{{ line.price }}"]], "before": "{% for line in lines %}", "after": "{% endfor %}" }
 ```
-A link is https, `mailto:`, or one tag such as `{{ link }}`. In a mail a link needs the whole address, so `{% url %}` alone is not enough: let the app make the full address and hand it over.
+A link is https, `mailto:`, `tel:+34950555014` for a button that calls, or one tag such as `{{ link }}`. In a mail a link needs the whole address, so `{% url %}` alone is not enough: let the app make the full address and hand it over.
+
+A value that may be empty, such as the name of a doctor, gets a block or row of its own with `before` and `after` as a condition, or the mail shows half a sentence. A link that is not known yet is a placeholder too, and gets a sample value with `--values`.
 
 `choose` only on messages that can be turned off. `sign` replaces the brand's name at the end.
 
