@@ -77,7 +77,7 @@ This design was first made for [Sudoo.sh](https://sudoo.sh), a panel that runs O
 
 ## Without Claude
 
-The scripts work on their own. You need Python, and Node with Playwright for the pictures of finished mails.
+The scripts work on their own. You need Python with numpy and Pillow, and Node with Playwright for the pictures of finished mails. `uv` fetches the two for Python; without it, `pip install numpy pillow` and write `python3` in place of `uv run ... python`.
 
 ```bash
 cd skills/mail-studio
@@ -91,7 +91,7 @@ node scripts/shots.mjs out shots pictures
 | --- | --- |
 | `pictures.py` | draws the colour of the top and the landscape for your brand, 3 to 18 KB each |
 | `build.py` | turns a short JSON file into HTML and plain text |
-| `check.py` | finds the usual faults: too large, no plain text, pictures Gmail does not show |
+| `check.py` | finds the usual faults: too large, no plain text, pictures Gmail does not show, dead links |
 | `shots.mjs` | takes pictures: light, dark, phone, phone in dark mode, no pictures, and a dark mode forced by the mail program |
 
 ## What was tested

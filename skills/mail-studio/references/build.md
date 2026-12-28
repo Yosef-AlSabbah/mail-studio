@@ -54,9 +54,9 @@ Mail is not the web. These rules are in `build.py`; keep them when writing by ha
 - **Tables for the frame, styles on the elements.** Outlook on Windows draws with Word: it knows neither `max-width` nor flexbox, and ignores the padding of links. It gets a table of fixed width, a button and dots of its own, in `<!--[if mso]>`. In its styles a space stands before `!important`, or it drops the rule.
 - **Pictures behind text may be missing** (classic Outlook, and wherever pictures are off), so the ground has a plain colour and the text never needs the picture. The landscape is a normal picture and shows in Outlook too.
 - **Gmail cuts off** messages over about 102 KB, and does not show pictures that are inside the message as `data:`.
-- **Dark mode comes in two kinds.** Apple Mail and others follow the colours of the message (`prefers-color-scheme`). Others recolour it themselves, and nothing can forbid it. Test both.
+- **Dark mode comes in two kinds.** Apple Mail and others follow the colours of the message (`prefers-color-scheme`). Others, such as Gmail on phones, recolour it themselves, and nothing can forbid it. Test both.
 - No script, forms, video or web fonts that the text depends on.
 - What a program supports today: [caniemail.com](https://www.caniemail.com). Look it up instead of trusting memory.
 
 ## Arriving at all
-The best design is useless in the spam folder. SPF, DKIM and DMARC for the sending domain, a sender address people can answer or that says where to write, the same sender name every time, and for adverts the header for leaving with one click. Look at the current rules of Google and Yahoo for senders.
+The best design is useless in the spam folder. SPF, DKIM and DMARC for the sending domain, a sender address people can answer or that says where to write, the same sender name every time, and for adverts the two headers for leaving with one click, `List-Unsubscribe` with an https address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. The link `choose` in the message does not replace them. Look at the current rules of Google and Yahoo for senders.

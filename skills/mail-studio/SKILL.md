@@ -1,6 +1,6 @@
 ---
 name: mail-studio
-description: Designs, writes and builds the e-mails that an app, shop or website sends, as short letters with colour fading in from the top and a landscape at the bottom. Makes the pictures in the colours of the brand, HTML that holds in Gmail, Apple Mail and Outlook, a plain text version, light and dark mode, and Arabic or Hebrew laid out from the right. Use it whenever somebody wants e-mails or an e-mail template designed, redesigned, rewritten or repaired, such as sign-in codes, invitations, receipts, welcome mails, password resets, alerts, reports, order and booking messages, "our e-mails look boring", "make a nice HTML email", "the mail looks broken in Outlook or in dark mode", also when they only name one message or do not say the word template.
+description: Designs, writes and builds the e-mails that an app, shop or website sends, as short letters with colour fading in from the top and a landscape at the bottom. Makes the pictures in the colours of the brand, HTML that holds in Gmail, Apple Mail and Outlook, a plain text version, light and dark mode, and Arabic or Hebrew laid out from the right. Use it whenever somebody wants e-mails or an e-mail template designed, redesigned, rewritten or repaired, such as sign-in codes, invitations, receipts, welcome mails, password resets, alerts, reports, order and booking messages, "our e-mails look boring", "make a nice HTML email", "the mail looks broken in Outlook or in dark mode", also when they only name one message or do not say the word template. Not for writing a personal e-mail to somebody, and not for newsletters or advertising campaigns.
 ---
 
 # Mail studio
@@ -29,14 +29,15 @@ Give every message a mood, because the colours follow from it:
 A message whose result is only known when it is sent (an update that works or fails) chooses its mood then.
 
 ## Try it at once
-In a folder of the project; the scripts and examples lie in the folder of this skill.
+Work in a folder of the project, so that nothing is written into the skill. `SKILL` is the folder this file lies in.
 ```bash
-uv run --with numpy --with pillow python scripts/pictures.py --brand "#5B4B8A" --out pictures
-python3 scripts/build.py --brand assets/example/brand.json --out out assets/example/mails/*.json
-python3 scripts/check.py out/*.html
-node scripts/shots.mjs out shots pictures
+SKILL=/path/to/skills/mail-studio
+uv run --with numpy --with pillow python "$SKILL/scripts/pictures.py" --brand "#5B4B8A" --out pictures
+python3 "$SKILL/scripts/build.py" --brand "$SKILL/assets/example/brand.json" --out out "$SKILL"/assets/example/mails/*.json
+python3 "$SKILL/scripts/check.py" out/*.html
+node "$SKILL/scripts/shots.mjs" out shots pictures
 ```
-Without `uv`: `pip install numpy pillow`, then `python3 scripts/pictures.py ...`. The eight examples hold a code, an alert, good news, an invitation and a receipt. Copy the nearest one and change it.
+Without `uv`: `pip install numpy pillow`, then `python3` in place of `uv run ... python`. The eight examples hold a code, an alert, good news, an invitation and a receipt. Copy the nearest one and change it.
 
 ## Ways of working that proved right
 - **Pictures before code.** Taste cannot be guessed. Show three to five real messages of the app side by side, one of them in dark mode and one on a phone, and wait for a yes. Building sixty messages on a look nobody approved is the expensive mistake here. When nobody can answer, make the most likely version, say what was assumed, and change nothing in the app.
