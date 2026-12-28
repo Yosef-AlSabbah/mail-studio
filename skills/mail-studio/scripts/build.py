@@ -105,9 +105,9 @@ def ink_on(colour):
 
 
 def address(link, where):
-    """Only web and mail addresses, or one placeholder: never javascript: or data:."""
-    if not re.match(r"(https://|mailto:|\{\{[^{}]+\}\}$|\{%[^{}]+%\}$)", link):
-        sys.exit(f"{where}: {link!r} is not https://, mailto: or a {{{{ placeholder }}}}")
+    """Only web and mail addresses, telephone numbers, or one placeholder: never javascript: or data:."""
+    if not re.match(r"(https://|mailto:|tel:\+?[\d-]+$|\{\{[^{}]+\}\}$|\{%[^{}]+%\}$)", link):
+        sys.exit(f"{where}: {link!r} is not https://, mailto:, tel: or a {{{{ placeholder }}}}")
     return escape(link, True)
 
 

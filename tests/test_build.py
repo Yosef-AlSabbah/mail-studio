@@ -64,6 +64,15 @@ class Readable(unittest.TestCase):
         self.assertEqual(page.count('alt="Lantern"'), 2)
 
 
+class Links(unittest.TestCase):
+    def test_which_are_allowed(self):
+        for x in ("https://a.example", "mailto:a@a.example", "tel:+34950555014", "{{ link }}"):
+            self.assertEqual(build.address(x, "test"), x)
+        for x in ("javascript:x", "http://a.example", "data:x", "tel:1;x", "/a"):
+            with self.assertRaises(SystemExit):
+                build.address(x, "test")
+
+
 class PlainText(unittest.TestCase):
     def test_rows_stand_together(self):
         _, text, _ = made([{"rows": [["a", "1"], ["b", "2"]], "total": ["c", "3"]}, {"timeline": [["1", "x"], ["2", "y"]]}])
