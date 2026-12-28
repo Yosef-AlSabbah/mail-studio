@@ -65,6 +65,16 @@ Claude looks at what your app sends, writes the texts, shows you pictures, and b
   <sub>The same design with other colours.</sub>
 </p>
 
+## A real example: Sudoo.sh
+
+This design was first made for [Sudoo.sh](https://sudoo.sh), a panel that runs Odoo for teams. Its messages in English and Arabic, light and dark:
+
+<p align="center">
+  <img src="docs/assets/sudoo.png" alt="Six e-mails of Sudoo.sh: an invitation, an instance that was stopped with its two dates, an update that succeeded, a sign-in code, a sign-in notice in Arabic, and a new role in Arabic in dark mode.">
+  <br>
+  <sub>Drawn by a browser. The names, addresses and dates are invented.</sub>
+</p>
+
 ## Without Claude
 
 The scripts work on their own. You need Python, and Node with Playwright for the pictures of finished mails.
